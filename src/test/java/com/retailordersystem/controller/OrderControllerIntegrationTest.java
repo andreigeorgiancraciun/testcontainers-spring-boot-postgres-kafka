@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Duration;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -18,7 +17,6 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,22 +37,21 @@ import com.retailordersystem.repository.OrderRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class OrderControllerIntegrationTest {
-	private static final Logger logger = LoggerFactory.getLogger(OrderControllerIntegrationTest.class);
-	
+class OrderControllerIntegrationTest {
+    private static final Logger logger = LoggerFactory.getLogger(OrderControllerIntegrationTest.class);
 
-	@Value("${spring.kafka.bootstrap-servers}")
-	private String kafkaBootstrapServers;
-	
-	@Autowired
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String kafkaBootstrapServers;
+
+    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private OrderRepository orderRepository;
-    
+
     @Autowired
     private ConsumerFactory<String, OrderPlacedEvent> consumerFactory;
-    
+
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -69,7 +66,7 @@ public class OrderControllerIntegrationTest {
         orderRepository.deleteAll();
     }
 
-    
+
     @Test
     void testCreateOrder() throws Exception {
         // Given: Order request payload
@@ -102,8 +99,8 @@ public class OrderControllerIntegrationTest {
                 });
     }
 
-private OrderPlacedEvent consumeKafkaEvent(String topic) {
-    	
+    private OrderPlacedEvent consumeKafkaEvent(String topic) {
+
         // Kafka Consumer Configuration
         Properties props = getTestKafkaConfig(consumerFactory.getConfigurationProperties());
 
@@ -117,15 +114,14 @@ private OrderPlacedEvent consumeKafkaEvent(String topic) {
         }
         return null;
     }
-    
-    private Properties getTestKafkaConfig(Map<String, Object> consumerFactoryPropertiesMap) 
-    {
-    	 // Get Spring Boot's Kafka ConsumerFactory properties
-         Properties props = new Properties();
-         props.putAll(consumerFactoryPropertiesMap); // Get the exact properties
-         props.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group-" + UUID.randomUUID()); // Ensure a fresh consumer group
-         logger.info("ConsumerFactory Props: {}", consumerFactoryPropertiesMap);
-         logger.info("Final Consumer Properties: {}", props);
+
+    private Properties getTestKafkaConfig(Map<String, Object> consumerFactoryPropertiesMap) {
+        // Get Spring Boot's Kafka ConsumerFactory properties
+        Properties props = new Properties();
+        props.putAll(consumerFactoryPropertiesMap); // Get the exact properties
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group-" + UUID.randomUUID()); // Ensure a fresh consumer group
+        logger.info("ConsumerFactory Props: {}", consumerFactoryPropertiesMap);
+        logger.info("Final Consumer Properties: {}", props);
         return props;
     }
 }

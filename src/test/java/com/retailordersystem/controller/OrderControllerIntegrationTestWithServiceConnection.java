@@ -18,9 +18,6 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.common.serialization.StringDeserializer;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +27,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.kafka.core.ConsumerFactory;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -50,9 +46,9 @@ import com.retailordersystem.repository.OrderRepository;
 @AutoConfigureMockMvc
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class OrderControllerIntegrationTestWithServiceConnection {
+class OrderControllerIntegrationTestWithServiceConnection {
 
-    private static final Logger logger = LoggerFactory.getLogger(OrderControllerIntegrationTestWithTestcontainers.class);
+    private static final Logger logger = LoggerFactory.getLogger(OrderControllerIntegrationTestWithServiceConnection.class);
     @Autowired
     private MockMvc mockMvc;
 
@@ -75,7 +71,6 @@ public class OrderControllerIntegrationTestWithServiceConnection {
             new KafkaContainer(DockerImageName.parse(DockerImageConstants.KAFKA_IMAGE));
 
 
-
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         /*
@@ -85,8 +80,6 @@ public class OrderControllerIntegrationTestWithServiceConnection {
          */
         registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
     }
-
-
 
 
     @Test
@@ -107,7 +100,6 @@ public class OrderControllerIntegrationTestWithServiceConnection {
                 .andExpect(jsonPath("$.status").value("NEW"));
 
 
-
         // Verify Order saved in DB
         List<Order> orders = orderRepository.findAll();
         assertThat(orders).hasSize(1);
@@ -123,7 +115,6 @@ public class OrderControllerIntegrationTestWithServiceConnection {
                     assertThat(receivedEvent.orderStatus()).isEqualTo("PROCESSED");
                 });
     }
-
 
 
     private OrderPlacedEvent consumeKafkaEvent(String topic) {
@@ -143,8 +134,7 @@ public class OrderControllerIntegrationTestWithServiceConnection {
         return null;
     }
 
-    private Properties getTestKafkaConfig(Map<String, Object> consumerFactoryPropertiesMap)
-    {
+    private Properties getTestKafkaConfig(Map<String, Object> consumerFactoryPropertiesMap) {
         // Get Spring Boot's Kafka ConsumerFactory properties
         Properties props = new Properties();
         props.putAll(consumerFactoryPropertiesMap); // Get the exact properties

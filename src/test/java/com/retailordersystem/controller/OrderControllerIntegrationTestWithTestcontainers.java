@@ -47,7 +47,7 @@ import com.retailordersystem.repository.OrderRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
-public class OrderControllerIntegrationTestWithTestcontainers {
+class OrderControllerIntegrationTestWithTestcontainers {
 
 	private static final Logger logger = LoggerFactory.getLogger(OrderControllerIntegrationTestWithTestcontainers.class);
     @Autowired

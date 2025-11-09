@@ -13,23 +13,23 @@ import com.retailordersystem.repository.OrderRepository;
 
 @Service
 public class OrderService {
-	
-	private static final Logger logger = LoggerFactory.getLogger(OrderService.class);
+
+    private static final Logger logger = LoggerFactory.getLogger(OrderService.class);
 
     private final OrderRepository orderRepository;
-    private final KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate; 
+    private final KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate;
 
-    
+
     public OrderService(OrderRepository orderRepository, KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate) {
         this.orderRepository = orderRepository;
         this.kafkaTemplate = kafkaTemplate;
     }
 
-	public Order createOrder(Order order) {
-    	Order savedOrder = orderRepository.save(order);
-    	logger.info("Order {} saved to postgres:", savedOrder);
-    	OrderPlacedEvent event = new OrderPlacedEvent(savedOrder.getId(),"PROCESSED","Event from OrderService ");
-    	
+    public Order createOrder(Order order) {
+        Order savedOrder = orderRepository.save(order);
+        logger.info("Order {} saved to postgres:", savedOrder);
+        OrderPlacedEvent event = new OrderPlacedEvent(savedOrder.getId(), "PROCESSED", "Event from OrderService ");
+
         kafkaTemplate.send("order_placed_topic", event); // Publish event
         logger.info("Order {} published to kafka :", event);
         return savedOrder;

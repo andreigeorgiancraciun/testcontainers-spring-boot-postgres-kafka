@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "orders") 
+@Table(name = "orders")
 public class Order {
 
     @Id
@@ -15,14 +15,15 @@ public class Order {
     private Long id;
 
     private String status;    // Status field (e.g., PENDING, PROCESSING, SHIPPED)
-    
+
     private String description;
 
     // Default constructor
-    public Order() {}
+    public Order() {
+    }
 
     // Constructor with all 
-    public Order(String status,String description) {
+    public Order(String status, String description) {
         this.status = status;
         this.description = description;
     }
@@ -36,8 +37,6 @@ public class Order {
         this.id = id;
     }
 
-    
-
     public String getStatus() {
         return status;
     }
@@ -46,13 +45,13 @@ public class Order {
         this.status = status;
     }
 
-	public String getDescription() {
-		return description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
-    
-    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+
 }
